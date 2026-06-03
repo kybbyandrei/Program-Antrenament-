@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0a">
+<title>Program Hipertrofie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    padding: 32px 20px 16px;
+    border-bottom: 1px solid #1e1e1e;
+    position: sticky;
+    top: 0;
+    background: #0a0a0a;
+    z-index: 10;
+  }
+
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+
+  .day-nav {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #1e1e1e;
+    scrollbar-width: none;
+    background: #0a0a0a;
+    position: sticky;
+    top: 98px;
+    z-index: 9;
+  }
+  .day-nav::-webkit-scrollbar { display: none; }
+
+  .day-btn {
+    flex-shrink: 0;
+    padding: 12px 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    min-width: 64px;
+  }
+
+  .day-btn.active { border-bottom-color: var(--accent); }
+
+  .day-btn-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #333;
+    transition: color 0.2s;
+  }
+
+  .day-btn.active .day-btn-name { color: #fff; }
+
+  .day-btn-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #2a2a2a;
+    transition: color 0.2s;
+  }
+
+  .day-btn.active .day-btn-label { color: var(--accent); }
+
+  .content {
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .day-focus {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .day-emoji { font-size: 36px; opacity: 0.5; }
+
+  .stats-bar {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .exercise-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .exercise-table thead tr {
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .exercise-table th {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #2a2a2a;
+    padding: 8px 0;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  .exercise-table th:not(:first-child) {
+    text-align: center;
+    width: 56px;
+  }
+
+  .exercise-row {
+    border-bottom: 1px solid #111;
+    transition: background 0.15s;
+  }
+
+  .exercise-row:active { background: #111; }
+
+  .exercise-row td { padding: 13px 0; vertical-align: top; }
+
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .ex-note {
+    font-size: 11px;
+    color: #3a3a3a;
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  .ex-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .ex-reps {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+  }
+
+  .rest-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .rest-emoji { font-size: 64px; }
+
+  .rest-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    color: #222;
+  }
+
+  .rest-sub {
+    font-size: 12px;
+    color: #2a2a2a;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .principles {
+    margin-top: 28px;
+    padding: 18px;
+    border: 1px solid #181818;
+    border-radius: 2px;
+  }
+
+  .principles-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .principle-item {
+    font-size: 12px;
+    color: #444;
+    line-height: 1.7;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .principle-item span:first-child { color: var(--accent); flex-shrink: 0; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">PROGRAM<br>HIPERTROFIE</div>
+  <div class="header-sub">PPL × 2 — Avansat — 6 Zile/Săpt.</div>
+</div>
+
+<div class="day-nav" id="dayNav"></div>
+
+<div id="pagesContainer"></div>
+
+<script>
+const days = [
+  {
+    day: "LUNI", label: "Push 1", focus: "Piept dominant", color: "#E8FF47", emoji: "💪",
+    exercises: [
+      { name: "Flat Bench Press", sets: 4, reps: "4-6", note: "Greutate maximă, pauze 3 min" },
+      { name: "Incline Dumbbell Press", sets: 4, reps: "8-10", note: "Controlat la coborâre" },
+      { name: "Supine Press", sets: 3, reps: "10-12", note: "" },
+      { name: "Chest Fly Machine", sets: 3, reps: "12-15", note: "Stretch complet, squeeze la final" },
+      { name: "Military Press Machine", sets: 4, reps: "8-10", note: "" },
+      { name: "Lateral Raises", sets: 4, reps: "12-15", note: "" },
+      { name: "Triceps V-Bar Pushdown", sets: 4, reps: "12-15", note: "Superset cu one-hand" },
+      { name: "Triceps One-Hand Cable Ext.", sets: 3, reps: "12-15", note: "Per braț" },
+    ]
+  },
+  {
+    day: "MARȚI", label: "Pull 1", focus: "Spate lățime", color: "#47C8FF", emoji: "🔙",
+    exercises: [
+      { name: "Helcometru priză largă", sets: 4, reps: "6-8", note: "Greutate mare, focus pe lățime" },
+      { name: "Helcometru priză îngustă", sets: 4, reps: "10-12", note: "Stretch complet sus" },
+      { name: "Cable Pullover", sets: 3, reps: "12-15", note: "Izolat lat, coate ușor îndoite" },
+      { name: "Ramat la cablu priză apropiată", sets: 4, reps: "10-12", note: "Trage spre buric, scapule împreună" },
+      { name: "Seated Rear Delt", sets: 3, reps: "15-20", note: "Mișcare controlată" },
+      { name: "Preacher Curls", sets: 4, reps: "10-12", note: "" },
+      { name: "Ciocane", sets: 3, reps: "12-15", note: "" },
+      { name: "Face Pulls", sets: 3, reps: "15-20", note: "Coarde la cablu, trage spre față" },
+    ]
+  },
+  {
+    day: "MIERCURI", label: "Legs 1", focus: "Cvadriceps dominant", color: "#FF6B6B", emoji: "🦵",
+    exercises: [
+      { name: "Leg Press Machine", sets: 5, reps: "8-10", note: "Picioare sus, adâncime maximă" },
+      { name: "Aparat Extensii", sets: 4, reps: "12-15", note: "Squeeze complet sus, coborâre lentă" },
+      { name: "Aparat Flexii", sets: 3, reps: "12-15", note: "" },
+      { name: "Abduction Machine", sets: 3, reps: "15-20", note: "" },
+      { name: "Adduction Machine", sets: 3, reps: "15-20", note: "" },
+      { name: "Calf Raises", sets: 5, reps: "15-20", note: "Stretch complet jos, pauze 60 sec" },
+    ]
+  },
+  {
+    day: "JOI", label: "Push 2", focus: "Umeri dominant", color: "#E8FF47", emoji: "💪",
+    exercises: [
+      { name: "Military Press Machine", sets: 4, reps: "6-8", note: "Mai greu ca luni" },
+      { name: "Lateral Raises", sets: 5, reps: "15-20", note: "Volum mare umeri" },
+      { name: "Flat Bench Press", sets: 3, reps: "8-10", note: "" },
+      { name: "Incline Bench Press", sets: 3, reps: "10-12", note: "" },
+      { name: "Supine Press", sets: 3, reps: "12-15", note: "" },
+      { name: "Chest Fly Machine", sets: 3, reps: "12-15", note: "Stretch complet, squeeze la final" },
+      { name: "Triceps V-Bar Pushdown", sets: 3, reps: "15-20", note: "" },
+      { name: "Triceps One-Hand Cable Ext.", sets: 3, reps: "12-15", note: "Per braț" },
+    ]
+  },
+  {
+    day: "VINERI", label: "Pull 2", focus: "Spate grosime", color: "#47C8FF", emoji: "🔙",
+    exercises: [
+      { name: "Ramat la cablu priză apropiată", sets: 4, reps: "6-8", note: "Mai greu ca marți" },
+      { name: "Helcometru priză largă", sets: 4, reps: "10-12", note: "" },
+      { name: "Cable Pullover", sets: 3, reps: "12-15", note: "" },
+      { name: "Helcometru priză îngustă", sets: 3, reps: "12-15", note: "" },
+      { name: "Seated Rear Delt", sets: 4, reps: "15-20", note: "" },
+      { name: "Preacher Curls", sets: 4, reps: "10-12", note: "" },
+      { name: "Ciocane", sets: 3, reps: "12-15", note: "" },
+      { name: "Face Pulls", sets: 3, reps: "15-20", note: "Coarde la cablu, trage spre față" },
+    ]
+  },
+  {
+    day: "SÂMBĂTĂ", label: "Legs 2", focus: "Volum + Oboseală", color: "#FF6B6B", emoji: "🦵",
+    exercises: [
+      { name: "Aparat Extensii", sets: 4, reps: "15-20", note: "Rep range mai mare" },
+      { name: "Leg Press Machine", sets: 4, reps: "12-15", note: "" },
+      { name: "Aparat Flexii", sets: 4, reps: "10-12", note: "Mai greu ca miercuri" },
+      { name: "Abduction Machine", sets: 3, reps: "15-20", note: "" },
+      { name: "Adduction Machine", sets: 3, reps: "15-20", note: "" },
+      { name: "Calf Raises", sets: 5, reps: "15-20", note: "" },
+    ]
+  },
+  {
+    day: "DUMINICĂ", label: "Rest", focus: "Recuperare activă", color: "#555", emoji: "😴",
+    exercises: []
+  },
+];
+
+const nav = document.getElementById('dayNav');
+const container = document.getElementById('pagesContainer');
+
+days.forEach((d, i) => {
+  // Nav button
+  const btn = document.createElement('button');
+  btn.className = 'day-btn' + (i === 0 ? ' active' : '');
+  btn.style.setProperty('--accent', d.color);
+  btn.innerHTML = `<span class="day-btn-name">${d.day.slice(0, 3)}</span><span class="day-btn-label">${d.label}</span>`;
+  btn.onclick = () => switchDay(i);
+  nav.appendChild(btn);
+
+  // Page
+  const page = document.createElement('div');
+  page.className = 'page' + (i === 0 ? ' active' : '');
+  page.style.setProperty('--accent', d.color);
+
+  if (d.exercises.length === 0) {
+    page.innerHTML = `
+      <div class="rest-card">
+        <div class="rest-emoji">${d.emoji}</div>
+        <div class="rest-title">ODIHNĂ</div>
+        <div class="rest-sub">Recuperare activă opțională — stretching, mers</div>
+      </div>`;
+  } else {
+    const totalSets = d.exercises.reduce((a, e) => a + e.sets, 0);
+    const rows = d.exercises.map(ex => `
+      <tr class="exercise-row">
+        <td>
+          <div class="ex-name">${ex.name}</div>
+          ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ''}
+        </td>
+        <td><div class="ex-num">${ex.sets}</div></td>
+        <td><div class="ex-reps">${ex.reps}</div></td>
+      </tr>`).join('');
+
+    page.innerHTML = `
+      <div class="content">
+        <div class="day-header">
+          <div>
+            <div class="day-title">${d.label.toUpperCase()}</div>
+            <div class="day-focus">${d.focus}</div>
+          </div>
+          <div class="day-emoji">${d.emoji}</div>
+        </div>
+        <div class="stats-bar">
+          <div class="stat">
+            <div class="stat-val">${d.exercises.length}</div>
+            <div class="stat-label">Exerciții</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">${totalSets}</div>
+            <div class="stat-label">Serii total</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">${d.day.slice(0,3)}</div>
+            <div class="stat-label">Ziua</div>
+          </div>
+        </div>
+        <table class="exercise-table">
+          <thead>
+            <tr>
+              <th>Exercițiu</th>
+              <th>Serii</th>
+              <th>Rep</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="principles">
+          <div class="principles-title">NOTE GENERALE</div>
+          <div class="principle-item"><span>→</span><span>Progresie săptămânală: adaugă greutate sau o repetare față de sesiunea anterioară</span></div>
+          <div class="principle-item"><span>→</span><span>Compuse: 2-3 min pauză — Izolație: 60-90 sec pauză</span></div>
+          <div class="principle-item"><span>→</span><span>Lucrează la 1-2 rep față de eșec pe compuse, până la eșec pe izolație</span></div>
+          <div class="principle-item"><span>→</span><span>Deload la fiecare 6-8 săptămâni cu 50-60% din volum</span></div>
+        </div>
+      </div>`;
+  }
+
+  container.appendChild(page);
+});
+
+function switchDay(i) {
+  document.querySelectorAll('.day-btn').forEach((b, j) => {
+    b.classList.toggle('active', j === i);
+  });
+  document.querySelectorAll('.page').forEach((p, j) => {
+    p.classList.toggle('active', j === i);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
